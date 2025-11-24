@@ -18,6 +18,16 @@
         item.state|lower == "present" and
         array_check.results[0].rc != 0
 
+# Ensure mdadm.conf is copied into initramfs
+- name: arrays | Configure dracut to include mdadm.conf
+  ansible.builtin.copy:
+    content: |
+      # Ensure mdadm.conf is included
+      mdadmconf="yes"
+    dest: /etc/dracut.conf.d/mdadm.conf
+    mode: 0644
+  when: array_created.changed and ansible_facts.os_family == "RedHat"
+
 # Updates initramfs archives in /boot
 - name: arrays | Updating Initramfs
   command: "{{ update_initramfs }}"
